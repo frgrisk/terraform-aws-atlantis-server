@@ -1,6 +1,6 @@
 # Attach the Elastic IP, taking it from the previous instance if that one still has it.
 # If it can't be attached, mark the instance unhealthy so the Auto Scaling group replaces it.
-for attempt in $(seq 1 30); do
+for attempt in $(seq 1 10); do
   if aws ec2 associate-address --allocation-id ${eip_allocation_id} --instance-id "$instance_id" --allow-reassociation; then
     eip_attached=true
     break

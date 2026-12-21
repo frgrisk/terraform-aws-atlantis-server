@@ -20,7 +20,7 @@ variable "instance_types" {
 
 variable "iam_instance_profile" {
   type        = string
-  description = "IAM instance profile for the Atlantis server. Needs ec2:AssociateAddress and autoscaling:SetInstanceHealth"
+  description = "IAM instance profile for the Atlantis server. The module adds an inline policy to its role for attaching the EIP"
 }
 
 variable "vpc_security_group_ids" {
