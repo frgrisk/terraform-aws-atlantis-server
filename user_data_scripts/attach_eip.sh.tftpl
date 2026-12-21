@@ -1,0 +1,14 @@
+# Attach the Elastic IP, taking it from the previous instance if that one still has it.
+# If it can't be attached, mark the instance unhealthy so the Auto Scaling group replaces it.
+for attempt in $(seq 1 10); do
+  if aws ec2 associate-address --allocation-id ${eip_allocation_id} --instance-id "$instance_id" --allow-reassociation; then
+    eip_attached=true
+    break
+  fi
+  echo "Attaching the Elastic IP failed (attempt $attempt), retrying..."
+  sleep 10
+done
+if [ -z "$eip_attached" ]; then
+  aws autoscaling set-instance-health --instance-id "$instance_id" --health-status Unhealthy
+  exit 1
+fi

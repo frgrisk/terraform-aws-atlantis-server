@@ -13,28 +13,14 @@ variable "ami_id" {
   description = "AMI ID to use for the Atlantis server"
 }
 
-variable "instance_type" {
-  type        = string
-  description = "Instance type to use for the Atlantis server"
-  default     = "t3.nano"
+variable "instance_types" {
+  type        = list(string)
+  description = "Instance types the Auto Scaling group can launch. They must match the AMI's architecture"
 }
 
 variable "iam_instance_profile" {
   type        = string
-  description = "IAM instance profile to use for the Atlantis server"
-  default     = null
-}
-
-variable "disable_api_stop" {
-  type        = bool
-  description = "Disable the API stop endpoint"
-  default     = true
-}
-
-variable "disable_api_termination" {
-  type        = bool
-  description = "Disable the API termination endpoint"
-  default     = true
+  description = "IAM instance profile for the Atlantis server. The module adds an inline policy to its role with what the boot scripts need"
 }
 
 variable "vpc_security_group_ids" {
@@ -42,9 +28,9 @@ variable "vpc_security_group_ids" {
   description = "List of security group IDs to attach to the Atlantis server"
 }
 
-variable "subnet_id" {
-  type        = string
-  description = "Subnet ID to deploy the Atlantis server to"
+variable "subnet_ids" {
+  type        = list(string)
+  description = "Subnet IDs the Auto Scaling group can launch into, ideally one per AZ"
 }
 
 variable "associate_public_ip_address" {
@@ -101,6 +87,12 @@ variable "github_org" {
   description = "GitHub org to use for the Atlantis server"
 }
 
+variable "certbot_enabled" {
+  type        = bool
+  description = "Request a Let's Encrypt certificate with certbot. Turn off when the certificate comes from elsewhere"
+  default     = true
+}
+
 variable "certbot_email" {
   type        = string
   description = "Email to use for the certbot certificate"
@@ -134,6 +126,12 @@ variable "spot_instance" {
   description = "Use a spot instance for the Atlantis server"
   type        = bool
   default     = false
+}
+
+variable "extra_user_data" {
+  description = "Extra script that runs at the end of user_data, before the reboot that starts Atlantis"
+  type        = string
+  default     = ""
 }
 
 variable "azure_auth" {
