@@ -144,7 +144,6 @@ resource "aws_autoscaling_group" "atlantis" {
   max_size            = 1
   desired_capacity    = 1
   vpc_zone_identifier = var.subnet_ids
-  capacity_rebalance  = true
 
   mixed_instances_policy {
     instances_distribution {
