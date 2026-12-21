@@ -49,18 +49,23 @@ resource "aws_eip" "atlantis" {
   }
 }
 
-# Lets the instance attach the EIP and mark itself unhealthy (see attach_eip.sh.tftpl)
+# Lets the instance read its Hostname tag (base.sh), attach the EIP and mark itself unhealthy (attach_eip.sh.tftpl)
 data "aws_iam_instance_profile" "atlantis" {
   name = var.iam_instance_profile
 }
 
-resource "aws_iam_role_policy" "attach_eip" {
-  name = "${var.hostname}-attach-eip"
+resource "aws_iam_role_policy" "boot" {
+  name = "${var.hostname}-boot"
   role = data.aws_iam_instance_profile.atlantis.role_name
 
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "ec2:DescribeInstances"
+        Resource = "*"
+      },
       {
         Effect   = "Allow"
         Action   = "ec2:AssociateAddress"
@@ -176,7 +181,7 @@ resource "aws_autoscaling_group" "atlantis" {
   }
 
   # The instance needs the policy as soon as it boots
-  depends_on = [aws_iam_role_policy.attach_eip]
+  depends_on = [aws_iam_role_policy.boot]
 
   lifecycle {
     # Lets the server be switched off by setting the desired capacity to 0
