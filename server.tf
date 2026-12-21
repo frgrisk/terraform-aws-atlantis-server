@@ -150,7 +150,7 @@ resource "aws_autoscaling_group" "atlantis" {
     instances_distribution {
       on_demand_base_capacity                  = var.spot_instance ? 0 : 1
       on_demand_percentage_above_base_capacity = 0
-      spot_allocation_strategy                 = "price-capacity-optimized"
+      spot_allocation_strategy                 = "capacity-optimized"
     }
 
     launch_template {
